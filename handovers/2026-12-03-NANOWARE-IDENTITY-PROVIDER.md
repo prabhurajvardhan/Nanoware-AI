@@ -1,0 +1,74 @@
+# Handoff: Nanoware Identity Provider Core
+
+- **Date:** 2026-12-03
+- **Repository:** `prabhurajvardhan/Nanoware-AI`
+- **Working copy:** `/home/ubuntu/Nanoware-AI-inspect`
+- **Branch:** `main`; the implementation is ready for the focused commit described below.
+- **Goal:** Universal Nanoware AI login provider for OpenFrontier and future products.
+
+## Completed in this tranche
+
+Added a standards-oriented Authorization Code + PKCE provider slice backed by the existing Firebase Auth project and Firestore:
+
+- `lib/identity/config.ts` — issuer, RSA key, and scope validation.
+- `lib/identity/crypto.ts` — PKCE, hash/random helpers, RS256/JWKS, and ID/access-token signing.
+- `lib/identity/store.ts` — Firestore client registry and one-time authorization-code storage.
+- `app/.well-known/openid-configuration/route.ts` — OIDC discovery.
+- `app/api/identity/jwks/route.ts` — public key set.
+- `app/api/identity/authorize/route.ts` — exact redirect and S256 PKCE validation; reuses the existing Nanoware login session.
+- `app/api/identity/token/route.ts` — one-time code exchange.
+- `app/api/identity/userinfo/route.ts` — verified access-token claims.
+- `app/api/identity/clients/route.ts` — MFA-protected product registration.
+- `test/identity-provider.test.mjs` — PKCE, endpoint-source, and JOSE signing regression coverage.
+- `docs/identity/NANOWARE-IDENTITY-PROVIDER.md` — architecture and operations guide.
+- `.env.example` — identity-provider configuration placeholders, preserving the existing template.
+- `jose` dependency added to `package.json` and `package-lock.json`.
+
+## Verification completed
+
+All of the following passed on 2026-12-03:
+
+```sh
+npx tsc --noEmit
+npx eslint lib/identity app/api/identity app/.well-known/openid-configuration test/identity-provider.test.mjs
+node --experimental-strip-types --test test/identity-provider.test.mjs
+npm run build
+npm run lint
+npm run test:security       # 31 passing
+npm run test:roadmap        # 14 passing
+```
+
+The Next.js production build includes the OIDC discovery and identity API routes. Existing Node module-type warnings remain non-fatal and predate this provider work.
+
+## Important limitations
+
+This is a bounded implementation slice, not a claim of full production readiness. Before enabling public clients:
+
+1. Set `NANOWARE_ID_ISSUER` to the canonical Nanoware Identity hostname.
+2. Generate and securely store a dedicated RSA private JWK in `NANOWARE_ID_PRIVATE_JWK`.
+3. Add key rotation/overlap and operational revocation procedures.
+4. Register OpenFrontier with exact production and preview callback URLs.
+5. Implement OpenFrontier's callback, PKCE verifier, state/nonce checks, and local session exchange.
+6. Add a consent screen if third-party Nanoware products will request more than the default identity claims.
+7. Run Firebase emulator and deployed end-to-end tests, including disabled/deleted users and account email changes.
+8. Add rate limiting, monitoring, and alerting for identity endpoints.
+9. Review and deploy matching Firestore rules/indexes for `identity_clients` and `identity_authorization_codes`.
+
+## Recommended next agent sequence
+
+1. Review all new files for framework route conventions and Firestore rules/indexes.
+2. Generate identity signing keys outside git and configure Vercel Production/Preview separately.
+3. Add Firebase emulator integration tests for code replay, wrong redirect URI, wrong verifier, expiry, disabled user, deleted user, and email changes.
+4. Build the OpenFrontier callback integration in its own repo; do not copy Firebase credentials or private signing keys into OpenFrontier.
+5. Register OpenFrontier through the MFA-protected `/api/identity/clients` route.
+6. Deploy to a non-production hostname, execute the full browser flow, then promote only after security review.
+
+## Commit guidance
+
+Do not commit real secrets. The focused commit should use:
+
+`Add Nanoware Identity provider core`
+
+The commit must include the Manus attribution trailer required by the repository workflow:
+
+`Co-authored-by: Manus <dev-agent@manus.ai>`

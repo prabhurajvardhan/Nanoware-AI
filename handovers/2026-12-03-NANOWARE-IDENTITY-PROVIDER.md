@@ -63,6 +63,21 @@ This is a bounded implementation slice, not a claim of full production readiness
 5. Register OpenFrontier through the MFA-protected `/api/identity/clients` route.
 6. Deploy to a non-production hostname, execute the full browser flow, then promote only after security review.
 
+## OpenFrontier integration checkpoint
+
+The OpenFrontier repository now contains a server-side integration slice in `/home/ubuntu/OpenFrontier-preview/OpenFrontier-main`:
+
+- `/api/auth/nanoware/start` creates state, nonce, and S256 PKCE verifier cookies.
+- `/api/auth/nanoware/callback` exchanges the code, verifies the Nanoware RS256 ID token and nonce, and creates a hashed, expiring OpenFrontier session.
+- `/api/auth/nanoware/logout` revokes the session.
+- OpenFrontier accepts either its existing Firebase bearer token or the new application cookie.
+- Migration `0003_nanoware_identity.sql` creates the OpenFrontier application-session table.
+- The sign-in page now offers **Continue with Nanoware AI**.
+
+OpenFrontier verification passed `npm run typecheck`, `npm run lint`, `npm test` (8 unit tests passed; 10 PostgreSQL tests skipped without a database), and `npm run build`. No live browser flow, Vercel secret configuration, client registration, or database migration has been completed yet.
+
+The OpenFrontier-specific continuation handoff is `handovers/2026-12-03-NANOWARE-OPENFRONTIER-INTEGRATION.md` in that repository. It lists each known limitation and the concrete action needed before production, including exact callback registration, migration and DB testing, rate limiting, cookie-topology verification, account lifecycle policy, identity linking decisions, secret scanning, and deployed end-to-end tests.
+
 ## Commit guidance
 
 Do not commit real secrets. The focused commit should use:

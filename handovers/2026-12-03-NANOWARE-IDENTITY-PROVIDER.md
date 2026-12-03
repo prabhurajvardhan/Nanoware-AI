@@ -78,6 +78,15 @@ OpenFrontier verification passed `npm run typecheck`, `npm run lint`, `npm test`
 
 The OpenFrontier-specific continuation handoff is `handovers/2026-12-03-NANOWARE-OPENFRONTIER-INTEGRATION.md` in that repository. It lists each known limitation and the concrete action needed before production, including exact callback registration, migration and DB testing, rate limiting, cookie-topology verification, account lifecycle policy, identity linking decisions, secret scanning, and deployed end-to-end tests.
 
+## OpenFrontier interoperability checkpoint — 2026-12-03
+
+- **VERIFIED:** Nanoware's `signIdentityToken` includes `token_use: 'access'` on access tokens and omits that provider-specific claim from ID tokens.
+- **VERIFIED:** OpenFrontier initially rejected the provider's valid ID-token shape by requiring `token_use === 'id'`. The consumer-side check has been removed; signature, issuer, audience, and callback nonce validation remain.
+- **VERIFIED:** The OpenFrontier regression test accepts an RS256-signed ID token with issuer, audience, and nonce claims but no `token_use`. `npm run typecheck`, `npm run lint`, `npm test` (9 passed; 10 database tests skipped without a test database), and `npm run build` passed.
+- **VERIFIED:** The OpenFrontier fix is committed as `eed67d7f2d52bfc9b532e69b470a564bec7a15e4` on `fix/nanoware-id-token-claim`; [PR #1](https://github.com/prabhurajvardhan/open-frontier/pull/1) is open and unmerged. OpenFrontier's follow-up handoff contains the fuller test and blocker record.
+- **UNVERIFIED:** No live Preview/browser flow, provider client registration, OpenFrontier database migration, or production configuration has been completed. Canonical issuer and exact callback domains remain unresolved.
+- **Next action:** Complete the OpenFrontier Preview configuration and end-to-end tests after owner decisions on canonical domains; no provider code change is needed for the `token_use` mismatch.
+
 ## Commit guidance
 
 Do not commit real secrets. The focused commit should use:

@@ -10,6 +10,7 @@
     "test:security": "node --experimental-strip-types --test test/security-regression.test.mjs test/security-integration.test.mjs test/batch3-regression.test.mjs test/google-billing-regression.test.mjs test/auth-session-regression.test.mjs test/business-verification.test.mjs",
     "test:firestore-rules": "firebase emulators:exec --only firestore --project demo-nanoware-ai \"node --test test/firestore-rules.test.mjs\"",
     "test:roadmap": "node --test test/roadmap-foundation.test.mjs test/roadmap-domain-foundation.test.mjs test/roadmap-operations-foundation.test.mjs test/roadmap-release-voice.test.mjs",
+    "test:autopilot": "node --experimental-strip-types --test test/autopilot-regression.test.mjs",
     "clean": "next clean"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "motion": "^12.23.24",
     "next": "^15.5.27",
     "postcss": "^8.5.30",
+    "qr-code-styling": "^1.9.2",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "react-hook-form": "^7.74.0",

@@ -55,8 +55,8 @@ const pillars = [
   },
 ];
 
-const standardCheckout = process.env.NEXT_PUBLIC_AUTOPILOT_GUMROAD_STANDARD_URL || 'https://gumroad.com';
-const vipCheckout = process.env.NEXT_PUBLIC_AUTOPILOT_GUMROAD_VIP_URL || 'https://gumroad.com';
+const standardCheckout = process.env.NEXT_PUBLIC_AUTOPILOT_GUMROAD_STANDARD_URL || 'https://prabhuraj6.gumroad.com/';
+const vipCheckout = process.env.NEXT_PUBLIC_AUTOPILOT_GUMROAD_VIP_URL || 'https://prabhuraj6.gumroad.com/';
 
 function BrandMark() {
   return (

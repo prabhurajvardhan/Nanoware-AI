@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
-import { isAuditResult, validateAuditSubjects } from '@/lib/autopilot/contracts';
+import { isAuditResult, normalizeWorkerBaseUrl, validateAuditSubjects } from '@/lib/autopilot/contracts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const MAX_REQUEST_BYTES = 12_000;
-const WORKER_BASE_URL = (process.env.AUTOPILOT_WORKER_BASE_URL || 'https://workers.dev').replace(/\/+$/, '');
+const WORKER_BASE_URL = process.env.AUTOPILOT_WORKER_BASE_URL;
 
 export async function POST(request: Request) {
   const bodyText = await request.text();
@@ -25,17 +25,32 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Provide between 5 and 20 email subjects, each up to 240 characters.' }, { status: 400 });
   }
 
+  const workerBaseUrl = normalizeWorkerBaseUrl(WORKER_BASE_URL);
+  if (!workerBaseUrl) {
+    return NextResponse.json({ error: 'The audit service is not configured. Set AUTOPILOT_WORKER_BASE_URL to the actual HTTPS Worker origin; the generic https://workers.dev URL redirects to a landing page.' }, { status: 503 });
+  }
+
   try {
-    const upstream = await fetch(`${WORKER_BASE_URL}/audit`, {
+    const upstream = await fetch(`${workerBaseUrl}/audit`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({ subjects }),
       cache: 'no-store',
+      redirect: 'manual',
       signal: AbortSignal.timeout(12_000),
     });
 
+    if (upstream.status >= 300 && upstream.status < 400) {
+      return NextResponse.json({ error: 'The audit service URL redirected instead of returning results. Configure AUTOPILOT_WORKER_BASE_URL with the actual Worker origin.' }, { status: 502 });
+    }
+
     if (!upstream.ok) {
       return NextResponse.json({ error: 'The audit service is temporarily unavailable. Please try again.' }, { status: 502 });
+    }
+
+    const contentType = upstream.headers.get('content-type') || '';
+    if (!contentType.toLowerCase().includes('application/json')) {
+      return NextResponse.json({ error: 'The audit service did not return JSON. Check AUTOPILOT_WORKER_BASE_URL.' }, { status: 502 });
     }
 
     const result: unknown = await upstream.json().catch(() => null);

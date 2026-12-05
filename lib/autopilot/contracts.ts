@@ -12,6 +12,17 @@ export type ResetSlotsRequest = {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export function normalizeWorkerBaseUrl(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== 'https:' || url.hostname === 'workers.dev' || url.username || url.password || url.search || url.hash) return null;
+    return `${url.origin}${url.pathname.replace(/\/+$/, '')}`;
+  } catch {
+    return null;
+  }
+}
+
 export function validateAuditSubjects(value: unknown): string[] | null {
   if (!Array.isArray(value) || value.length < 5 || value.length > 20) return null;
   if (!value.every((subject) => typeof subject === 'string' && subject.trim().length > 0 && subject.length <= 240)) return null;
@@ -42,6 +53,6 @@ export function buildCheckoutUrl(base: string, referral: string) {
     if (referral) url.searchParams.set('affiliate_id', referral);
     return url.toString();
   } catch {
-    return 'https://gumroad.com';
+    return 'https://prabhuraj6.gumroad.com/';
   }
 }

@@ -10,11 +10,11 @@
 - Added same-origin Next.js API proxies at `/api/autopilot/audit` and `/api/autopilot/reset-slots`. The audit proxy validates the request and worker response; the reset proxy validates and normalizes the license key/email. Both call the configured worker server-side to avoid browser-to-worker CORS.
 - Added `/autopilot/qr-admin`, protected server-side with the existing verified admin + MFA guard. The QR generator uses `qr-code-styling`, H-level error correction, hidden background dots around the logo, and 1024 × 1024 PNG/SVG downloads. It includes a logo upload override and a shop-referral preview URL.
 - Hid the site's general navigation, footer and chat widget on the `/autopilot` route family so these pages have a focused mobile-first shell.
-- Added shared contract helpers, five regression checks, the `test:autopilot` command, environment examples, and this report.
+- Added shared contract helpers, seven regression checks, the `test:autopilot` command, environment examples, and this report.
 
 ## Verification evidence
 
-- `npm run test:autopilot` — **PASS**, 5 tests.
+- `npm run test:autopilot` — **PASS**, 7 tests.
 - `npm run lint` — **PASS**.
 - `npm run build` — **PASS**; Next.js generated both `/autopilot` and `/autopilot/qr-admin` routes and both proxy endpoints.
 - `git diff --check` — **PASS**.
@@ -23,8 +23,8 @@
 
 ## Configuration and release notes
 
-1. `AUTOPILOT_WORKER_BASE_URL` is server-only and defaults to the brief's `https://workers.dev`. The live worker response was not exercised as part of this implementation check; confirm that this is the deploy's actual Worker origin and that both `/audit` and `/reset-slots` respond with the described contracts.
-2. The brief supplies only the Gumroad origin (`https://gumroad.com`), not separate product permalinks. Both checkout variables in `.env.example` therefore default to that origin. Set `NEXT_PUBLIC_AUTOPILOT_GUMROAD_STANDARD_URL` and `NEXT_PUBLIC_AUTOPILOT_GUMROAD_VIP_URL` to the actual product checkout URLs before accepting purchases. The referral parameter is added to whichever configured URL is used.
+1. `AUTOPILOT_WORKER_BASE_URL` is required and server-only. A synthetic sample POST to the brief's `https://workers.dev/audit` returned HTTP 301 to `https://workers.cloudflare.com` with an HTML body, not the promised JSON. Both proxies now reject missing or invalid worker origins and will not follow redirects. Set this variable to the actual deployed Worker origin; audit and reset success remain unverified until the correct origin is supplied.
+2. The user specified the seller storefront `https://prabhuraj6.gumroad.com/`; Standard and VIP links now default to it, and the shop affiliate ID is appended when present. Product-specific URLs may be set via `NEXT_PUBLIC_AUTOPILOT_GUMROAD_STANDARD_URL` and `NEXT_PUBLIC_AUTOPILOT_GUMROAD_VIP_URL` if Gumroad checkout permalinks are available.
 3. No official Nanoware AI logo asset was present in the repository. The included default QR center mark is a simple Nanoware-styled `N` mark; replace it with the approved brand logo (or use the upload override) before producing partner print material.
 4. The QR admin route requires an active admin record and server-verified MFA. A final QR scan/print test requires an authorized admin session and the final production domain.
 5. `npm install` reported 60 advisories in the dependency tree. No broad dependency auto-fix was applied as part of this feature; triage those advisories separately.
@@ -40,4 +40,4 @@
 
 ## Deployment status
 
-No production configuration was changed and no deployment was performed. Review the unresolved checkout permalink and official-logo items before enabling the public purchase flow or sending QR artwork to print.
+No production configuration was changed and no production deployment was performed. The actual Worker origin and official-logo replacement remain outstanding before accepting live audit results or printing partner QR artwork.

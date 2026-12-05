@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { buildCheckoutUrl, isAuditResult, validateAuditSubjects, validateResetSlotsRequest } from '../lib/autopilot/contracts.ts';
+import { buildCheckoutUrl, isAuditResult, normalizeWorkerBaseUrl, validateAuditSubjects, validateResetSlotsRequest } from '../lib/autopilot/contracts.ts';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => fs.readFileSync(new URL(path, root), 'utf8');
@@ -19,6 +19,13 @@ test('audit result accepts only non-negative finite numeric contract fields', ()
   assert.equal(isAuditResult({ ok: true, receipts_found: 2, estimated_deductions: '300', renewals_flagged: 1 }), false);
 });
 
+test('Worker base URL requires HTTPS and rejects the generic redirecting workers.dev host', () => {
+  assert.equal(normalizeWorkerBaseUrl('https://api.nanowareai.in/worker/'), 'https://api.nanowareai.in/worker');
+  assert.equal(normalizeWorkerBaseUrl('https://workers.dev'), null);
+  assert.equal(normalizeWorkerBaseUrl('http://api.nanowareai.in'), null);
+  assert.equal(normalizeWorkerBaseUrl(''), null);
+});
+
 test('slot reset request normalizes buyer email and rejects malformed credentials', () => {
   assert.deepEqual(validateResetSlotsRequest({ license_key: ' ABCDEF-123 ', buyer_email: ' BUYER@EXAMPLE.COM ' }), {
     license_key: 'ABCDEF-123', buyer_email: 'buyer@example.com',
@@ -27,10 +34,19 @@ test('slot reset request normalizes buyer email and rejects malformed credential
 });
 
 test('checkout links preserve existing query values and encode the shop affiliate ID', () => {
-  const result = new URL(buildCheckoutUrl('https://gumroad.com/l/product?offer_code=SPRING', 'JOE & CO'));
+  const result = new URL(buildCheckoutUrl('https://prabhuraj6.gumroad.com/?offer_code=SPRING', 'JOE & CO'));
   assert.equal(result.searchParams.get('offer_code'), 'SPRING');
   assert.equal(result.searchParams.get('affiliate_id'), 'JOE & CO');
-  assert.equal(new URL(buildCheckoutUrl('https://gumroad.com', '')).searchParams.has('affiliate_id'), false);
+  assert.equal(buildCheckoutUrl('not-a-url', ''), 'https://prabhuraj6.gumroad.com/');
+  assert.equal(new URL(buildCheckoutUrl('https://prabhuraj6.gumroad.com/', '')).searchParams.has('affiliate_id'), false);
+});
+
+test('audit proxy detects redirected or non-JSON Worker responses explicitly', () => {
+  const source = read('app/api/autopilot/audit/route.ts');
+  assert.match(source, /redirect:\s*'manual'/);
+  assert.match(source, /AUTOPILOT_WORKER_BASE_URL with the actual Worker origin/);
+  assert.match(source, /normalizeWorkerBaseUrl\(WORKER_BASE_URL\)/);
+  assert.match(source, /application\/json/);
 });
 
 test('QR generator uses H-level correction, image dot masking, and 1024 px output', () => {

@@ -40,4 +40,7 @@
 
 ## Deployment status
 
-No production configuration was changed and no production deployment was performed. The actual Worker origin and official-logo replacement remain outstanding before accepting live audit results or printing partner QR artwork.
+- **VERIFIED — Preview only:** PR [#28](https://github.com/prabhurajvardhan/Nanoware-AI/pull/28) has a successful Vercel Preview deployment for the feature branch (deployment SHA `1821c7df8983381c1e5bed4f0b99a69365e7b9aa`). The branch Preview link is [nanoware-ai-git-feat-e999f8-prabhurajvardhan-gmailcoms-projects.vercel.app](https://nanoware-ai-git-feat-e999f8-prabhurajvardhan-gmailcoms-projects.vercel.app).
+- **VERIFIED — Access boundary:** The Preview is protected by Vercel SSO. Anonymous `GET /autopilot` returned a 302 to Vercel `/sso-api`; an anonymous audit POST returned 401 before reaching the app route. Therefore deployed page/API behavior could not be smoke-tested anonymously; local tests, lint, and build passed.
+- **UNVERIFIED:** The actual Cloudflare Worker origin has not been supplied; the bare `https://workers.dev` URL redirects to an HTML landing page. Live audit and reset success remain unverified until the origin is configured and tested.
+- No production configuration was changed and no production deployment was performed. The official-logo replacement also remains outstanding before printing partner QR artwork.

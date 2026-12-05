@@ -1,6 +1,6 @@
 # Personal Executive Autopilot — Implementation Report
 
-**Status:** Implemented in the local repository checkout; not deployed.
+**Status:** Implemented; Preview-deployed on the PR branch; not production-deployed.
 **Repository:** `prabhurajvardhan/Nanoware-AI`
 **Date:** 2026-12-05
 
@@ -40,7 +40,7 @@
 
 ## Deployment status
 
-- **VERIFIED — Preview only:** PR [#28](https://github.com/prabhurajvardhan/Nanoware-AI/pull/28) has a successful Vercel Preview deployment for the feature branch (deployment SHA `1821c7df8983381c1e5bed4f0b99a69365e7b9aa`). The branch Preview link is [nanoware-ai-git-feat-e999f8-prabhurajvardhan-gmailcoms-projects.vercel.app](https://nanoware-ai-git-feat-e999f8-prabhurajvardhan-gmailcoms-projects.vercel.app).
+- **VERIFIED — Preview only:** PR [#28](https://github.com/prabhurajvardhan/Nanoware-AI/pull/28) has successful Vercel Preview deployments. The latest verified deployment before this status-line correction used report commit `157b1b1c1344d7f9173a33a4b6a2b3a968ad117b`; its URL is [nanoware-ruru6wn9e-prabhurajvardhan-gmailcoms-projects.vercel.app](https://nanoware-ruru6wn9e-prabhurajvardhan-gmailcoms-projects.vercel.app). The stable branch Preview link is [nanoware-ai-git-feat-e999f8-prabhurajvardhan-gmailcoms-projects.vercel.app](https://nanoware-ai-git-feat-e999f8-prabhurajvardhan-gmailcoms-projects.vercel.app).
 - **VERIFIED — Access boundary:** The Preview is protected by Vercel SSO. Anonymous `GET /autopilot` returned a 302 to Vercel `/sso-api`; an anonymous audit POST returned 401 before reaching the app route. Therefore deployed page/API behavior could not be smoke-tested anonymously; local tests, lint, and build passed.
 - **UNVERIFIED:** The actual Cloudflare Worker origin has not been supplied; the bare `https://workers.dev` URL redirects to an HTML landing page. Live audit and reset success remain unverified until the origin is configured and tested.
 - No production configuration was changed and no production deployment was performed. The official-logo replacement also remains outstanding before printing partner QR artwork.

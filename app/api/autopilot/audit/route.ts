@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { createHmac } from 'node:crypto';
+import { isIP } from 'node:net';
 import { isAuditResult, normalizeWorkerBaseUrl, validateAuditSubjects } from '@/lib/autopilot/contracts';
 
 export const runtime = 'nodejs';
@@ -30,11 +32,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'The audit service is not configured. Set AUTOPILOT_WORKER_BASE_URL to the actual HTTPS Worker origin; the generic https://workers.dev URL redirects to a landing page.' }, { status: 503 });
   }
 
+  const proxySecret = process.env.AUTOPILOT_AUDIT_PROXY_SECRET;
+  const forwardedFor = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '';
+  if (!proxySecret || !isIP(forwardedFor)) {
+    return NextResponse.json({ error: 'The audit service is not configured for secure per-IP rate limiting.' }, { status: 503 });
+  }
+  const proxyBody = JSON.stringify({ subjects });
+  const timestamp = String(Date.now());
+  const signature = createHmac('sha256', proxySecret).update(`${timestamp}\n${forwardedFor}\n${proxyBody}`).digest('hex');
+
   try {
     const upstream = await fetch(`${workerBaseUrl}/audit`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ subjects }),
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json',
+        'x-nanoware-audit-ip': forwardedFor,
+        'x-nanoware-audit-timestamp': timestamp,
+        'x-nanoware-audit-signature': signature,
+      },
+      body: proxyBody,
       cache: 'no-store',
       redirect: 'manual',
       signal: AbortSignal.timeout(12_000),

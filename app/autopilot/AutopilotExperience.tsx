@@ -9,6 +9,8 @@ type AuditResult = {
   receipts_found: number;
   estimated_deductions: number;
   renewals_flagged: number;
+  audit_mode?: 'ai' | 'deterministic';
+  ai_audits_remaining?: number;
 };
 
 type AuditState = 'idle' | 'loading' | 'success' | 'error';
@@ -244,6 +246,7 @@ export default function AutopilotExperience() {
                 <div className="px-3 py-4 sm:px-4"><p className="text-[10px] leading-4 text-slate-500 sm:text-xs">Est. annual deductions</p><p className="mt-2 text-lg font-semibold tracking-tight text-[#102033] sm:text-2xl">{auditState === 'loading' ? '…' : money}</p><p className="mt-1 text-[10px] text-slate-400">potential value</p></div>
                 <div className="px-3 py-4 sm:px-4"><p className="text-[10px] leading-4 text-slate-500 sm:text-xs">Renewal / price risks</p><p className="mt-2 text-xl font-semibold tracking-tight text-[#102033] sm:text-2xl">{auditState === 'loading' ? '…' : auditResult?.renewals_flagged ?? '—'}</p><p className="mt-1 text-[10px] text-slate-400">flagged</p></div>
               </div>
+              {auditResult?.audit_mode === 'deterministic' && <p className="border-t border-slate-100 bg-[#f8f3e6] px-4 py-2 text-xs leading-5 text-slate-600">This audit used deterministic rules because the AI allowance was reached or AI was unavailable.</p>}
               {auditResult && <div className="border-t border-slate-100 px-4 py-2 text-[10px] leading-4 text-slate-400">Estimates are illustrative and are not tax advice. Confirm deductions with your tax professional.</div>}
             </div>
             {auditResult && <a href={standardUrl} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#bf9852] px-5 py-3.5 text-center text-sm font-bold text-[#172238] transition hover:bg-[#d1ad68]">Lock In Lifetime Access — $299 One-Time <ArrowRight className="h-4 w-4" /></a>}

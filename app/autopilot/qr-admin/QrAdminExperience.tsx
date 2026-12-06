@@ -124,7 +124,10 @@ export default function QrAdminExperience() {
             <h1 className="mt-3 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">Counter QR generator</h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Create a shop-attributed QR code for the Personal Executive Autopilot landing page, with a print-ready 1024 px PNG or SVG.</p>
           </div>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800"><ShieldCheck className="h-4 w-4" /> Admin + MFA verified</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <a href="/autopilot/qr-admin/invites" className="inline-flex items-center gap-2 rounded-full border border-[#d8c49d] bg-[#fffaf0] px-3 py-2 text-xs font-semibold text-[#7c5d2d] transition hover:border-[#b79450]"><ExternalLink className="h-3.5 w-3.5" /> Invite console</a>
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800"><ShieldCheck className="h-4 w-4" /> Admin + MFA verified</span>
+          </div>
         </div>
 
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">

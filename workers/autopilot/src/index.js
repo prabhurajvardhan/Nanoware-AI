@@ -519,6 +519,11 @@ async function handleAdminInviteDistributor(request, env) {
   // Indexed up front (not just at activation) so a Gumroad sale can be
   // attributed even before the shop has activated their invite.
   await env.LICENSES_KV.put(`distributor_by_email:${affiliateEmail}`, affiliate_id);
+  // Keep the admin revoke-by-affiliate kill-switch usable while an invite is
+  // still pending; activation refreshes this index with the live record.
+  await env.LICENSES_KV.put(`distributor_by_affiliate:${affiliate_id}`, JSON.stringify(record), {
+    expirationTtl: ttlDays * 86400,
+  });
 
   return json({ ok: true, invite_token: inviteToken, expires_at: record.expires_at });
 }

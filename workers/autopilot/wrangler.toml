@@ -8,11 +8,3 @@ binding = "AI"
 [[kv_namespaces]]
 binding = "LICENSES_KV"
 id = "d02f4e401fe942beb47067944e1119c7"
-
-[[durable_objects.bindings]]
-name = "AUDIT_QUOTA"
-class_name = "AuditQuota"
-
-[[migrations]]
-tag = "v1"
-new_sqlite_classes = ["AuditQuota"]

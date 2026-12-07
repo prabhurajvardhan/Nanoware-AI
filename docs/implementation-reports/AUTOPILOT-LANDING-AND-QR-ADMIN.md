@@ -46,3 +46,9 @@
 - **VERIFIED — upstream audit:** A synthetic request to the supplied Worker `/audit` returned HTTP 200 `application/json` with `ok`, `receipts_found`, `estimated_deductions`, and `renewals_flagged` fields.
 - **UNVERIFIED:** The Vercel Preview proxy POST and the Worker’s `/reset-slots` contract have not yet been exercised through the protected Preview. The upstream Worker `/audit` contract is verified directly with synthetic subjects.
 - No production configuration was changed and no production deployment was performed. The official-logo replacement also remains outstanding before printing partner QR artwork.
+
+## Post-release production verification
+
+- **VERIFIED — Production Worker activation:** `SESSION_SECRET` was added as an encrypted Worker secret after a successful invite lookup exposed the missing session-signing prerequisite. A disposable invite → activation → `/distributor/me` lifecycle passed, and the test distributor was revoked.
+- **VERIFIED — Protected buyer bundle:** The supplied buyer-kit ZIP was downloaded from the user's public Drive link, passed ZIP integrity checks, stored in the private `LICENSES_KV` namespace, and served only after a valid distributor session. A disposable authenticated download returned the ZIP and passed `unzip -t`; the test distributor was revoked.
+- **UNVERIFIED — Gumroad product mapping:** The Standard/VIP Vercel variables still require direct Gumroad product permalinks. The supplied `https://prabhuraj6.gumroad.com/l/drubeu` URL has not been assigned to Standard or VIP until the remaining product mapping is confirmed.

@@ -697,14 +697,23 @@ async function handleDistributorBundle(request, env) {
   const auth = await requireDistributorSession(request, env);
   if (!auth.ok) return json({ ok: false, error: auth.error }, auth.status);
 
-  if (!env.BUNDLE_R2) {
-    return json({ ok: false, error: "Bundle storage is not configured on this worker yet." }, 500);
+  let body;
+  if (env.BUNDLE_R2) {
+    const obj = await env.BUNDLE_R2.get("Nanoware-Autopilot-Buyer-Bundle.zip");
+    if (!obj) return json({ ok: false, error: "Bundle not found in storage." }, 404);
+    body = obj.body;
+  } else {
+    // R2 is optional: the validated buyer kit is kept as base64 in the
+    // existing private KV namespace when R2 is not enabled on the account.
+    const encoded = await env.LICENSES_KV.get("distributor_bundle_base64");
+    if (!encoded) return json({ ok: false, error: "Bundle storage is not configured on this worker yet." }, 500);
+    const binary = atob(encoded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    body = bytes;
   }
 
-  const obj = await env.BUNDLE_R2.get("Nanoware-Autopilot-Buyer-Bundle.zip");
-  if (!obj) return json({ ok: false, error: "Bundle not found in storage." }, 404);
-
-  return new Response(obj.body, {
+  return new Response(body, {
     headers: {
       "content-type": "application/zip",
       "content-disposition": 'attachment; filename="Nanoware-Autopilot-Buyer-Bundle.zip"',

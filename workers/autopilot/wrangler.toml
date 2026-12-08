@@ -1,0 +1,10 @@
+name = "nanoware-autopilot-preview"
+main = "src/index.js"
+compatibility_date = "2026-12-04"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "LICENSES_KV"
+id = "d02f4e401fe942beb47067944e1119c7"

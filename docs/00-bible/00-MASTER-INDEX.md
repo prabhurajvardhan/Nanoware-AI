@@ -89,6 +89,9 @@ Nanoware AI is currently a Next.js web application for presenting Nanoware’s s
 - [Backup and recovery](../08-operations/BACKUP-AND-RECOVERY.md)
 - [Incident response](../08-operations/INCIDENT-RESPONSE.md)
 
+### Implemented product additions
+- [Personal Executive Autopilot landing page and partner QR admin](../implementation-reports/AUTOPILOT-LANDING-AND-QR-ADMIN.md)
+
 ## Phase overview and task status
 
 | Phase | Scope | Status | Gate |

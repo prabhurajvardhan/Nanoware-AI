@@ -48,7 +48,7 @@ function json(data, status = 200, extraHeaders = {}) {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "access-control-allow-origin": "*",
-      "access-control-allow-headers": "content-type, x-webhook-secret",
+      "access-control-allow-headers": "content-type, authorization, x-admin-secret, x-webhook-secret",
       "access-control-allow-methods": "POST, GET, OPTIONS",
       ...extraHeaders,
     },
